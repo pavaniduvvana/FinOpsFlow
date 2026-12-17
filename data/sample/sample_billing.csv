@@ -1,0 +1,7 @@
+
+usage_date,service,region,usage_amount,cost
+2026-12-01,EC2,ap-south-1,120,450
+2026-12-02,S3,ap-south-1,500,150
+2026-12-03,RDS,ap-south-1,80,600
+2026-12-04,EC2,us-east-1,200,750
+2026-12-05,Lambda,ap-south-1,1000,250
