@@ -33,6 +33,15 @@ def load_billing_data(file_path):
     if (df["cost"] < 0).any():
         raise ValueError("Cost cannot be negative")
 
+    if (df["usage_amount"] < 0).any():
+        raise ValueError("Usage amount cannot be negative")
+
+    if df["service"].isna().any() or (df["service"].astype(str).str.strip() == "").any():
+        raise ValueError("Service name cannot be empty")
+
+    if df["region"].isna().any() or (df["region"].astype(str).str.strip() == "").any():
+        raise ValueError("Region cannot be empty")
+
     return df
 
 

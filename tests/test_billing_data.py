@@ -21,3 +21,35 @@ def test_negative_cost_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         load_billing_data(file_path)
+
+def test_negative_usage_amount_rejected(tmp_path):
+    file_path = tmp_path / "invalid_usage.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,EC2,ap-south-1,-120,450\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
+
+
+def test_empty_service_rejected(tmp_path):
+    file_path = tmp_path / "empty_service.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,,ap-south-1,120,450\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
+
+
+def test_empty_region_rejected(tmp_path):
+    file_path = tmp_path / "empty_region.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,EC2,,120,450\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
