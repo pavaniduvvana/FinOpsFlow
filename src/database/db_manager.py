@@ -114,6 +114,51 @@ def analyze_cloud_cost(connection):
     print(service_cost)
 
 
+
+def calculate_unit_economics(connection):
+
+    result = connection.execute("""
+        WITH daily_cost AS (
+            SELECT
+                BillingPeriodStart AS UsageDate,
+                SUM(BilledCost) AS DailyCost
+            FROM billing
+            GROUP BY BillingPeriodStart
+        ),
+
+        daily_usage AS (
+            SELECT
+                UsageDate,
+                SUM(ActiveUsers) AS ActiveUsers,
+                SUM(APICalls) AS APICalls
+            FROM usage
+            GROUP BY UsageDate
+        )
+
+        SELECT
+            SUM(c.DailyCost) AS TotalCloudCost,
+            SUM(u.ActiveUsers) AS TotalActiveUserDays,
+            SUM(u.APICalls) AS TotalAPICalls,
+
+            SUM(c.DailyCost) /
+                NULLIF(SUM(u.ActiveUsers), 0)
+                AS CostPerActiveUserDay,
+
+            SUM(c.DailyCost) /
+                NULLIF(SUM(u.APICalls), 0)
+                AS CostPerAPICall
+
+        FROM daily_cost c
+        JOIN daily_usage u
+        USING (UsageDate)
+    """).fetchdf()
+
+    print("\nUnit Economics Analysis:")
+    print(result)
+
+    return result
+
+
 # 6. Main execution
 if __name__ == "__main__":
 
@@ -130,8 +175,10 @@ if __name__ == "__main__":
 
         analyze_cloud_cost(connection)
 
+        calculate_unit_economics(connection)
+
         create_usage_table(connection)
-        
+
         load_usage_data_to_db(connection)
 
     finally:
