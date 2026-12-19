@@ -1,0 +1,138 @@
+
+from pathlib import Path
+import duckdb
+
+# 1. Connect to DuckDB database
+def get_database_connection():
+    project_root = Path(__file__).resolve().parents[2]
+    db_path = project_root / "data" / "finopsflow.duckdb"
+
+    connection = duckdb.connect(str(db_path))
+    return connection
+
+
+# 2. Create billing table
+def create_billing_table(connection):
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS billing (
+            BillingPeriodStart DATE,
+            ServiceName VARCHAR,
+            RegionName VARCHAR,
+            ConsumedQuantity DOUBLE,
+            BilledCost DOUBLE
+        )
+    """)
+
+    print("Billing table created successfully!")
+
+def create_usage_table(connection):
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS usage (
+            UsageDate DATE,
+            ActiveUsers INTEGER,
+            APICalls INTEGER
+        )
+    """)
+
+    print("Usage table created successfully!")
+
+# 3. Load standardized CSV data into DuckDB
+def load_billing_data_to_db(connection):
+    project_root = Path(__file__).resolve().parents[2]
+
+    csv_path = (
+        project_root / "data" / "sample" / "standardized_billing.csv"
+    )
+
+    if not csv_path.exists():
+        raise FileNotFoundError("Standardized billing CSV not found")
+
+    # Clear previous sample records to avoid duplicates
+    connection.execute("DELETE FROM billing")
+
+    connection.execute("""
+        INSERT INTO billing
+        SELECT *
+        FROM read_csv_auto(?)
+    """, [str(csv_path)])
+
+    print("Billing data inserted successfully!")
+
+def load_usage_data_to_db(connection):
+    project_root = Path(__file__).resolve().parents[2]
+
+    csv_path = project_root / "data" / "sample" / "sample_usage.csv"
+
+    if not csv_path.exists():
+        raise FileNotFoundError("Sample usage CSV not found")
+
+    connection.execute("DELETE FROM usage")
+
+    connection.execute("""
+        INSERT INTO usage
+        SELECT
+            CAST(usage_date AS DATE),
+            active_users,
+            api_calls
+        FROM read_csv_auto(?)
+    """, [str(csv_path)])
+
+    print("Usage data inserted successfully!")
+
+# 4. Display all billing records
+def display_billing_data(connection):
+    result = connection.execute("""
+        SELECT * FROM billing
+    """).fetchdf()
+
+    print("\nBilling Records:")
+    print(result)
+
+
+# 5. Analyze total and service-wise cloud expenditure
+def analyze_cloud_cost(connection):
+
+    # Calculate total cloud expenditure
+    total_cost = connection.execute("""
+        SELECT SUM(BilledCost)
+        FROM billing
+    """).fetchone()[0]
+
+    print("\nTotal Cloud Expenditure:", total_cost)
+
+    # Calculate service-wise expenditure
+    service_cost = connection.execute("""
+        SELECT
+            ServiceName,
+            SUM(BilledCost) AS TotalCost
+        FROM billing
+        GROUP BY ServiceName
+        ORDER BY TotalCost DESC
+    """).fetchdf()
+
+    print("\nService-wise Cloud Expenditure:")
+    print(service_cost)
+
+
+# 6. Main execution
+if __name__ == "__main__":
+
+    connection = get_database_connection()
+
+    try:
+        print("DuckDB connected successfully!")
+
+        create_billing_table(connection)
+
+        load_billing_data_to_db(connection)
+
+        display_billing_data(connection)
+
+        analyze_cloud_cost(connection)
+
+        create_usage_table(connection)
+        
+        load_usage_data_to_db(connection)
+
+    finally:
+        connection.close()
