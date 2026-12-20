@@ -113,6 +113,22 @@ def analyze_cloud_cost(connection):
     print("\nService-wise Cloud Expenditure:")
     print(service_cost)
 
+# 6. Analyze region-wise cloud expenditure
+def analyze_region_cost(connection):
+
+    region_cost = connection.execute("""
+        SELECT
+            RegionName,
+            SUM(BilledCost) AS TotalCost
+        FROM billing
+        GROUP BY RegionName
+        ORDER BY TotalCost DESC
+    """).fetchdf()
+
+    print("\nRegion-wise Cloud Expenditure:")
+    print(region_cost)
+
+    return region_cost
 
 
 def calculate_unit_economics(connection):
@@ -159,7 +175,7 @@ def calculate_unit_economics(connection):
     return result
 
 
-# 6. Main execution
+# 7. Main execution
 if __name__ == "__main__":
 
     connection = get_database_connection()
@@ -168,18 +184,17 @@ if __name__ == "__main__":
         print("DuckDB connected successfully!")
 
         create_billing_table(connection)
-
         load_billing_data_to_db(connection)
+
+        create_usage_table(connection)
+        load_usage_data_to_db(connection)
 
         display_billing_data(connection)
 
         analyze_cloud_cost(connection)
+        analyze_region_cost(connection)
 
         calculate_unit_economics(connection)
-
-        create_usage_table(connection)
-
-        load_usage_data_to_db(connection)
 
     finally:
         connection.close()

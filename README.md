@@ -16,6 +16,7 @@ The project aims to help organizations understand cloud expenditure and measure 
 - Integrate business usage data such as active users and API calls.
 - Calculate cloud cost per active-user day and per API call.
 - Analyze total and service-wise cloud expenditure.
+- Analyze cloud expenditure across different regions.
 
 ## Technology Stack
 
@@ -37,6 +38,7 @@ The project aims to help organizations understand cloud expenditure and measure 
 6. Service-wise cost analysis.
 7. Unit economics calculation.
 8. Automated testing.
+9. Region-wise cloud expenditure analysis.
 
 ## Project Structure
 
@@ -90,6 +92,11 @@ python -m pytest -v
 The project currently includes automated tests for billing ingestion, data validation, standardization, and unit economics.
 
 Latest test result: 7 tests passed.
+
+Automated tests cover billing ingestion, data validation,
+standardization, unit economics, and region-wise cost analysis.
+
+Latest test result: 8 tests passed.
 
 ## Development Status
 
