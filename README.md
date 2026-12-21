@@ -1,22 +1,20 @@
+# FinOpsFlow – Cloud Cost Intelligence & Unit Economics Engine
 
-# FinOpsFlow
-
-## Cloud Cost Intelligence & Unit Economics Engine
+## Project Overview
 
 FinOpsFlow is a cloud cost analysis project designed to process billing data, standardize cost records, store data in DuckDB, and calculate cloud cost metrics based on business usage.
 
-The project aims to help organizations understand cloud expenditure and measure cost efficiency.
+The project helps organizations understand cloud expenditure, identify service-wise and region-wise costs, and measure cloud cost efficiency using business usage metrics.
 
 ## Objectives
 
 - Process cloud billing data from CSV files.
-- Validate billing records.
+- Validate billing records before processing.
 - Standardize billing information using FOCUS-style column mapping.
 - Store and query billing data using DuckDB.
 - Integrate business usage data such as active users and API calls.
 - Calculate cloud cost per active-user day and per API call.
-- Analyze total and service-wise cloud expenditure.
-- Analyze cloud expenditure across different regions.
+- Analyze total, service-wise, and region-wise cloud expenditure.
 
 ## Technology Stack
 
@@ -30,79 +28,174 @@ The project aims to help organizations understand cloud expenditure and measure 
 
 ## Implemented Features
 
-1. Billing data ingestion and validation.
-2. FOCUS-style billing data standardization.
-3. DuckDB database integration.
-4. Business usage data integration.
-5. Total cloud expenditure analysis.
-6. Service-wise cost analysis.
-7. Unit economics calculation.
-8. Automated testing.
-9. Region-wise cloud expenditure analysis.
+1. **Billing Data Ingestion**
+   - Reads billing records from CSV files using Pandas.
+
+2. **Billing Data Validation**
+   - Checks required columns.
+   - Validates dates and numeric fields.
+   - Rejects negative cost and usage values.
+   - Checks for empty service and region names.
+
+3. **Billing Data Standardization**
+   - Maps raw billing columns to FOCUS-style standardized column names.
+
+4. **DuckDB Database Integration**
+   - Creates billing and usage tables.
+   - Loads standardized billing and business usage data.
+
+5. **Transaction-Safe Billing Data Loading**
+   - Uses database transactions when replacing billing records.
+   - Automatically rolls back changes if insertion fails.
+   - Preserves existing records when an import fails.
+
+6. **Cloud Cost Analysis**
+   - Calculates total cloud expenditure.
+   - Performs service-wise cost analysis.
+   - Performs region-wise cost analysis.
+
+7. **Unit Economics Calculation**
+   - Calculates cost per active-user day.
+   - Calculates cost per API call.
+   - Connects cloud expenditure with business usage metrics.
+
+8. **Automated Testing**
+   - Tests billing data ingestion and validation.
+   - Tests missing columns and invalid dates.
+   - Tests billing data standardization.
+   - Tests region-wise cost analysis.
+   - Tests unit economics calculations.
+   - Tests database transaction rollback.
 
 ## Project Structure
 
 ```text
 FinOpsFlow/
+│
 ├── data/
 │   └── sample/
+│       ├── sample_billing.csv
+│       ├── standardized_billing.csv
+│       └── sample_usage.csv
+│
 ├── src/
 │   ├── ingestion/
+│   │   └── load_billing_data.py
+│   │
 │   ├── standardization/
+│   │   └── standardize_billing_data.py
+│   │
 │   └── database/
+│       └── db_manager.py
+│
 ├── tests/
-├── README.md
-└── requirements.txt
+│   ├── test_billing_data.py
+│   ├── test_standardization.py
+│   ├── test_unit_economics.py
+│   ├── test_region_cost.py
+│   └── test_database_loading.py
+│
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
 
-## How to Run
+## Installation and Setup
 
-Install dependencies:
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/pavaniduvvana/FinOpsFlow.git
+cd FinOpsFlow
+```
+
+### 2. Create a Virtual Environment
+
+```bash
+python -m venv venv
+```
+
+### 3. Activate the Virtual Environment
+
+For Windows PowerShell:
+
+```powershell
+.\venv\Scripts\Activate.ps1
+```
+
+### 4. Install Dependencies
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Load billing data:
+## How to Run the Project
+
+### 1. Load and Validate Billing Data
 
 ```bash
 python -m src.ingestion.load_billing_data
 ```
 
-Standardize billing data:
+### 2. Standardize Billing Data
 
 ```bash
 python -m src.standardization.standardize_billing_data
 ```
 
-Run database integration and cost analysis:
+### 3. Run Database Integration and Cost Analysis
 
 ```bash
 python -m src.database.db_manager
 ```
 
-Run automated tests:
+### 4. Run Automated Tests
 
 ```bash
 python -m pytest -v
 ```
 
+## Sample Analysis Results
+
+The current implementation uses synthetic sample billing and business usage data.
+
+| Metric | Result |
+|---|---:|
+| Total Cloud Expenditure | 2,200 |
+| EC2 Expenditure | 1,200 |
+| RDS Expenditure | 600 |
+| Lambda Expenditure | 250 |
+| S3 Expenditure | 150 |
+| ap-south-1 Expenditure | 1,450 |
+| us-east-1 Expenditure | 750 |
+| Total Active-User Days | 700 |
+| Total API Calls | 35,000 |
+| Cost Per Active-User Day | 3.142857 |
+| Cost Per API Call | 0.062857 |
+
+*Note: Results are based on sample data. Currency is not specified. Active-user days represent the sum of daily active users, not necessarily unique users.*
+
 ## Testing
 
-The project currently includes automated tests for billing ingestion, data validation, standardization, and unit economics.
+Automated tests cover:
 
-Latest test result: 7 tests passed.
+- Billing data ingestion.
+- Missing required columns.
+- Invalid date validation.
+- Negative cost and usage validation.
+- Empty service and region validation.
+- Billing data standardization.
+- Region-wise cloud cost analysis.
+- Unit economics calculations.
+- Database transaction rollback.
 
-Automated tests cover billing ingestion, data validation,
-standardization, unit economics, and region-wise cost analysis.
+**Latest verified test result: 11 tests passed.**
 
-Latest test result: 8 tests passed.
-
-## Development Status
+## Current Development Status
 
 The project is currently under development.
 
-The current prototype uses synthetic sample billing and business usage data.
+The existing implementation uses synthetic sample billing and business usage data. It provides a working foundation for cloud cost analysis and unit economics calculations.
 
 ### Planned Enhancements
 
@@ -111,8 +204,8 @@ The current prototype uses synthetic sample billing and business usage data.
 - dbt-based data transformations.
 - Cloud cost anomaly detection.
 - Interactive cost analysis dashboard.
-- Automated alerts.
+- Automated alerts for unusual cloud expenditure.
 
 ## Project Goal
 
-To develop a cloud cost intelligence system that helps organizations understand cloud spending, connect infrastructure costs with business usage, and improve cost efficiency.
+To develop a cloud cost intelligence system that helps organizations analyze cloud spending, connect infrastructure costs with business usage, identify spending patterns, and improve overall cost efficiency.

@@ -53,3 +53,27 @@ def test_empty_region_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         load_billing_data(file_path)
+
+
+def test_invalid_date_rejected(tmp_path):
+    file_path = tmp_path / "invalid_date.csv"
+
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "invalid-date,EC2,ap-south-1,120,450\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
+
+
+def test_missing_required_column_rejected(tmp_path):
+    file_path = tmp_path / "missing_column.csv"
+
+    file_path.write_text(
+        "usage_date,service,region,usage_amount\n"
+        "2026-12-01,EC2,ap-south-1,120\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)

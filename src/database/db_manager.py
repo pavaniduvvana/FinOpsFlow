@@ -36,7 +36,39 @@ def create_usage_table(connection):
 
     print("Usage table created successfully!")
 
+
+def replace_billing_data_from_csv(connection, csv_path):
+    try:
+        connection.execute("BEGIN TRANSACTION")
+
+        connection.execute("DELETE FROM billing")
+
+        connection.execute("""
+            INSERT INTO billing (
+                BillingPeriodStart,
+                ServiceName,
+                RegionName,
+                ConsumedQuantity,
+                BilledCost
+            )
+            SELECT
+                BillingPeriodStart,
+                ServiceName,
+                RegionName,
+                ConsumedQuantity,
+                BilledCost
+            FROM read_csv_auto(?)
+        """, [str(csv_path)])
+
+        connection.execute("COMMIT")
+
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+
+
 # 3. Load standardized CSV data into DuckDB
+
 def load_billing_data_to_db(connection):
     project_root = Path(__file__).resolve().parents[2]
 
@@ -47,14 +79,7 @@ def load_billing_data_to_db(connection):
     if not csv_path.exists():
         raise FileNotFoundError("Standardized billing CSV not found")
 
-    # Clear previous sample records to avoid duplicates
-    connection.execute("DELETE FROM billing")
-
-    connection.execute("""
-        INSERT INTO billing
-        SELECT *
-        FROM read_csv_auto(?)
-    """, [str(csv_path)])
+    replace_billing_data_from_csv(connection, csv_path)
 
     print("Billing data inserted successfully!")
 
