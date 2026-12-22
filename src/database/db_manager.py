@@ -155,6 +155,22 @@ def analyze_region_cost(connection):
 
     return region_cost
 
+# 7. Analyze daily cloud expenditure
+def analyze_daily_cost(connection):
+
+    daily_cost = connection.execute("""
+        SELECT
+            BillingPeriodStart AS UsageDate,
+            SUM(BilledCost) AS DailyCost
+        FROM billing
+        GROUP BY BillingPeriodStart
+        ORDER BY BillingPeriodStart
+    """).fetchdf()
+
+    print("\nDaily Cloud Expenditure:")
+    print(daily_cost)
+
+    return daily_cost
 
 def calculate_unit_economics(connection):
 
@@ -218,6 +234,7 @@ if __name__ == "__main__":
 
         analyze_cloud_cost(connection)
         analyze_region_cost(connection)
+        analyze_daily_cost(connection)
 
         calculate_unit_economics(connection)
 

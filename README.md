@@ -66,6 +66,12 @@ The project helps organizations understand cloud expenditure, identify service-w
    - Tests region-wise cost analysis.
    - Tests unit economics calculations.
    - Tests database transaction rollback.
+   - Daily cloud expenditure analysis.
+
+9. Daily cloud expenditure analysis.
+   - Calculates total cloud cost for each billing date.
+   - Groups multiple billing records by date.
+   - Displays daily expenditure in chronological order.
 
 ## Project Structure
 
@@ -94,7 +100,8 @@ FinOpsFlow/
 │   ├── test_unit_economics.py
 │   ├── test_region_cost.py
 │   └── test_database_loading.py
-│
+│   └── test_daily_cost.py
+│   
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -189,7 +196,7 @@ Automated tests cover:
 - Unit economics calculations.
 - Database transaction rollback.
 
-**Latest verified test result: 11 tests passed.**
+**Latest verified test result: 12 tests passed.**
 
 ## Current Development Status
 
