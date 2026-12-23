@@ -4,7 +4,7 @@
 
 FinOpsFlow is a cloud cost analysis project designed to process billing data, standardize cost records, store data in DuckDB, and calculate cloud cost metrics based on business usage.
 
-The project helps organizations understand cloud expenditure, identify service-wise and region-wise costs, and measure cloud cost efficiency using business usage metrics.
+The project helps organizations understand cloud expenditure, identify service-wise and region-wise costs, track daily spending patterns, and measure cloud cost efficiency using business usage metrics.
 
 ## Objectives
 
@@ -14,7 +14,8 @@ The project helps organizations understand cloud expenditure, identify service-w
 - Store and query billing data using DuckDB.
 - Integrate business usage data such as active users and API calls.
 - Calculate cloud cost per active-user day and per API call.
-- Analyze total, service-wise, and region-wise cloud expenditure.
+- Analyze total, service-wise, region-wise, and daily cloud expenditure.
+- Identify changes in cloud spending over time.
 
 ## Technology Stack
 
@@ -47,33 +48,36 @@ The project helps organizations understand cloud expenditure, identify service-w
 5. **Transaction-Safe Billing Data Loading**
    - Uses database transactions when replacing billing records.
    - Automatically rolls back changes if insertion fails.
-   - Preserves existing records when an import fails.
+   - Preserves existing billing records when an import fails.
 
 6. **Cloud Cost Analysis**
    - Calculates total cloud expenditure.
    - Performs service-wise cost analysis.
    - Performs region-wise cost analysis.
 
-7. **Unit Economics Calculation**
-   - Calculates cost per active-user day.
-   - Calculates cost per API call.
-   - Connects cloud expenditure with business usage metrics.
-
-8. **Automated Testing**
-   - Tests billing data ingestion and validation.
-   - Tests missing columns and invalid dates.
-   - Tests billing data standardization.
-   - Tests region-wise cost analysis.
-   - Tests unit economics calculations.
-   - Tests database transaction rollback.
-   - Daily cloud expenditure analysis.
-
-9. Daily cloud expenditure analysis.
+7. **Daily Cloud Expenditure Analysis**
    - Calculates total cloud cost for each billing date.
    - Groups multiple billing records by date.
    - Displays daily expenditure in chronological order.
 
-10. Cloud cost trend analysis to compare daily spending with the previous billing date and identify cost increases or decreases.
+8. **Cloud Cost Trend Analysis**
+   - Compares daily spending with the previous available billing date.
+   - Identifies cost increases and decreases.
+   - Calculates the difference in daily expenditure.
+
+9. **Unit Economics Calculation**
+   - Calculates cost per active-user day.
+   - Calculates cost per API call.
+   - Connects cloud expenditure with business usage metrics.
+
+10. **Automated Testing**
+    - Tests billing data ingestion and validation.
+    - Tests missing columns and invalid dates.
+    - Tests billing data standardization.
+    - Tests database transaction rollback.
+    - Tests region-wise and daily cost analysis.
+    - Tests cloud cost trend analysis.
+    - Tests unit economics calculations.
 
 ## Project Structure
 
@@ -101,9 +105,10 @@ FinOpsFlow/
 │   ├── test_standardization.py
 │   ├── test_unit_economics.py
 │   ├── test_region_cost.py
-│   └── test_database_loading.py
-│   └── test_daily_cost.py
-│   
+│   ├── test_database_loading.py
+│   ├── test_daily_cost.py
+│   └── test_cost_trend.py
+│
 ├── .gitignore
 ├── requirements.txt
 └── README.md
@@ -181,7 +186,8 @@ The current implementation uses synthetic sample billing and business usage data
 | Total API Calls | 35,000 |
 | Cost Per Active-User Day | 3.142857 |
 | Cost Per API Call | 0.062857 |
-- Daily cost trend analysis showing previous-day spending and cost changes.
+
+The daily cost trend analysis also compares spending between consecutive available billing dates and shows the amount of increase or decrease.
 
 *Note: Results are based on sample data. Currency is not specified. Active-user days represent the sum of daily active users, not necessarily unique users.*
 
@@ -196,6 +202,8 @@ Automated tests cover:
 - Empty service and region validation.
 - Billing data standardization.
 - Region-wise cloud cost analysis.
+- Daily cloud expenditure analysis.
+- Cloud cost trend analysis.
 - Unit economics calculations.
 - Database transaction rollback.
 
@@ -205,7 +213,7 @@ Automated tests cover:
 
 The project is currently under development.
 
-The existing implementation uses synthetic sample billing and business usage data. It provides a working foundation for cloud cost analysis and unit economics calculations.
+The existing implementation uses synthetic sample billing and business usage data. It provides a working foundation for cloud cost analysis, spending trend analysis, and unit economics calculations.
 
 ### Planned Enhancements
 
