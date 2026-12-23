@@ -73,6 +73,8 @@ The project helps organizations understand cloud expenditure, identify service-w
    - Groups multiple billing records by date.
    - Displays daily expenditure in chronological order.
 
+10. Cloud cost trend analysis to compare daily spending with the previous billing date and identify cost increases or decreases.
+
 ## Project Structure
 
 ```text
@@ -179,6 +181,7 @@ The current implementation uses synthetic sample billing and business usage data
 | Total API Calls | 35,000 |
 | Cost Per Active-User Day | 3.142857 |
 | Cost Per API Call | 0.062857 |
+- Daily cost trend analysis showing previous-day spending and cost changes.
 
 *Note: Results are based on sample data. Currency is not specified. Active-user days represent the sum of daily active users, not necessarily unique users.*
 
@@ -196,7 +199,7 @@ Automated tests cover:
 - Unit economics calculations.
 - Database transaction rollback.
 
-**Latest verified test result: 12 tests passed.**
+**Latest verified test result: 13 tests passed.**
 
 ## Current Development Status
 

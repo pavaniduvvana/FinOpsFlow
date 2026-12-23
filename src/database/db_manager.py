@@ -172,6 +172,29 @@ def analyze_daily_cost(connection):
 
     return daily_cost
 
+def analyze_cost_trend(connection):
+    cost_trend = connection.execute("""
+        WITH daily_costs AS (
+            SELECT
+                BillingPeriodStart AS UsageDate,
+                SUM(BilledCost) AS DailyCost
+            FROM billing
+            GROUP BY BillingPeriodStart
+        )
+        SELECT
+            UsageDate,
+            DailyCost,
+            LAG(DailyCost) OVER (ORDER BY UsageDate) AS PreviousDayCost,
+            DailyCost - LAG(DailyCost) OVER (ORDER BY UsageDate) AS CostChange
+        FROM daily_costs
+        ORDER BY UsageDate
+    """).fetchdf()
+
+    print("\nCloud Cost Trend:")
+    print(cost_trend)
+
+    return cost_trend
+
 def calculate_unit_economics(connection):
 
     result = connection.execute("""
@@ -235,6 +258,7 @@ if __name__ == "__main__":
         analyze_cloud_cost(connection)
         analyze_region_cost(connection)
         analyze_daily_cost(connection)
+        analyze_cost_trend(connection)
 
         calculate_unit_economics(connection)
 
