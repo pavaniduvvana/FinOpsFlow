@@ -1,5 +1,6 @@
 
 from pathlib import Path
+import numpy as np
 import pandas as pd
 
 REQUIRED_COLUMNS = {
@@ -29,6 +30,9 @@ def load_billing_data(file_path):
 
     if df[["usage_date", "usage_amount", "cost"]].isna().any().any():
         raise ValueError("Invalid date or numeric values found")
+
+    if not np.isfinite(df[["usage_amount", "cost"]].to_numpy()).all():
+        raise ValueError("Usage amount and cost must be finite numbers")
 
     if (df["cost"] < 0).any():
         raise ValueError("Cost cannot be negative")

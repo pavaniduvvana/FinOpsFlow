@@ -77,3 +77,35 @@ def test_missing_required_column_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         load_billing_data(file_path)
+
+def test_nan_cost_rejected(tmp_path):
+    file_path = tmp_path / "billing.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,EC2,ap-south-1,100,NaN\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
+
+
+def test_infinite_cost_rejected(tmp_path):
+    file_path = tmp_path / "billing.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,EC2,ap-south-1,100,inf\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
+
+
+def test_infinite_usage_rejected(tmp_path):
+    file_path = tmp_path / "billing.csv"
+    file_path.write_text(
+        "usage_date,service,region,usage_amount,cost\n"
+        "2026-12-01,EC2,ap-south-1,inf,100\n"
+    )
+
+    with pytest.raises(ValueError):
+        load_billing_data(file_path)
