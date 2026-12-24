@@ -83,6 +83,32 @@ def load_billing_data_to_db(connection):
 
     print("Billing data inserted successfully!")
 
+def replace_usage_data_from_csv(connection, csv_path):
+    try:
+        connection.execute("BEGIN TRANSACTION")
+
+        connection.execute("DELETE FROM usage")
+
+        connection.execute("""
+            INSERT INTO usage (
+                UsageDate,
+                ActiveUsers,
+                APICalls
+            )
+            SELECT
+                CAST(usage_date AS DATE),
+                active_users,
+                api_calls
+            FROM read_csv_auto(?)
+        """, [str(csv_path)])
+
+        connection.execute("COMMIT")
+
+    except Exception:
+        connection.execute("ROLLBACK")
+        raise
+
+
 def load_usage_data_to_db(connection):
     project_root = Path(__file__).resolve().parents[2]
 
@@ -91,16 +117,7 @@ def load_usage_data_to_db(connection):
     if not csv_path.exists():
         raise FileNotFoundError("Sample usage CSV not found")
 
-    connection.execute("DELETE FROM usage")
-
-    connection.execute("""
-        INSERT INTO usage
-        SELECT
-            CAST(usage_date AS DATE),
-            active_users,
-            api_calls
-        FROM read_csv_auto(?)
-    """, [str(csv_path)])
+    replace_usage_data_from_csv(connection, csv_path)
 
     print("Usage data inserted successfully!")
 
