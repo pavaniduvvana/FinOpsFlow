@@ -109,3 +109,9 @@ def test_infinite_usage_rejected(tmp_path):
 
     with pytest.raises(ValueError):
         load_billing_data(file_path)
+
+def test_missing_file_rejected(tmp_path):
+    file_path = tmp_path / "missing.csv"
+
+    with pytest.raises(FileNotFoundError):
+        load_billing_data(file_path)
