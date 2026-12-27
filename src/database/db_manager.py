@@ -1,6 +1,7 @@
 
 from pathlib import Path
 import duckdb
+from src.analysis.anomaly_detection import analyze_cost_anomalies
 
 # 1. Connect to DuckDB database
 def get_database_connection():
@@ -276,6 +277,7 @@ if __name__ == "__main__":
         analyze_region_cost(connection)
         analyze_daily_cost(connection)
         analyze_cost_trend(connection)
+        analyze_cost_anomalies(connection)
 
         calculate_unit_economics(connection)
 
