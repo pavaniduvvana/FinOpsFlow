@@ -1,10 +1,11 @@
+
 import duckdb
 import pytest
 
 from src.database.db_manager import analyze_cost_trend
 
 
-def test_analyze_cost_trend():
+def create_billing_table():
     connection = duckdb.connect(":memory:")
 
     connection.execute("""
@@ -16,6 +17,12 @@ def test_analyze_cost_trend():
             BilledCost DOUBLE
         )
     """)
+
+    return connection
+
+
+def test_analyze_cost_trend():
+    connection = create_billing_table()
 
     connection.execute("""
         INSERT INTO billing VALUES
@@ -32,6 +39,26 @@ def test_analyze_cost_trend():
     assert result.iloc[1]["DailyCost"] == 300
     assert result.iloc[1]["PreviousDayCost"] == 500
     assert result.iloc[1]["CostChange"] == -200
+    assert result.iloc[1]["PercentageChange"] == -40
     assert result.iloc[2]["CostChange"] == 200
+    assert result.iloc[2]["PercentageChange"] == pytest.approx(66.666667)
+
+    connection.close()
+
+
+def test_percentage_change_when_previous_cost_is_zero():
+    connection = create_billing_table()
+
+    connection.execute("""
+        INSERT INTO billing VALUES
+        ('2026-12-01', 'EC2', 'ap-south-1', 100, 0),
+        ('2026-12-02', 'EC2', 'ap-south-1', 100, 200)
+    """)
+
+    result = analyze_cost_trend(connection)
+
+    assert result.iloc[1]["PreviousDayCost"] == 0
+    assert result.iloc[1]["PercentageChange"] is None or \
+           result.iloc[1]["PercentageChange"] != result.iloc[1]["PercentageChange"]
 
     connection.close()

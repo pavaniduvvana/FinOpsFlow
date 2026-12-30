@@ -190,6 +190,7 @@ def analyze_daily_cost(connection):
 
     return daily_cost
 
+
 def analyze_cost_trend(connection):
     cost_trend = connection.execute("""
         WITH daily_costs AS (
@@ -198,13 +199,31 @@ def analyze_cost_trend(connection):
                 SUM(BilledCost) AS DailyCost
             FROM billing
             GROUP BY BillingPeriodStart
+        ),
+        cost_changes AS (
+            SELECT
+                UsageDate,
+                DailyCost,
+                LAG(DailyCost) OVER (
+                    ORDER BY UsageDate
+                ) AS PreviousDayCost
+            FROM daily_costs
         )
         SELECT
             UsageDate,
             DailyCost,
-            LAG(DailyCost) OVER (ORDER BY UsageDate) AS PreviousDayCost,
-            DailyCost - LAG(DailyCost) OVER (ORDER BY UsageDate) AS CostChange
-        FROM daily_costs
+            PreviousDayCost,
+            DailyCost - PreviousDayCost AS CostChange,
+            CASE
+                WHEN PreviousDayCost IS NULL
+                     OR PreviousDayCost = 0
+                THEN NULL
+                ELSE (
+                    (DailyCost - PreviousDayCost)
+                    / PreviousDayCost
+                ) * 100
+            END AS PercentageChange
+        FROM cost_changes
         ORDER BY UsageDate
     """).fetchdf()
 
