@@ -1,7 +1,10 @@
 
 from pathlib import Path
 import duckdb
+
 from src.analysis.anomaly_detection import analyze_cost_anomalies
+from src.analysis.budget_monitoring import monitor_cloud_budget
+
 
 # 1. Connect to DuckDB database
 def get_database_connection():
@@ -26,6 +29,8 @@ def create_billing_table(connection):
 
     print("Billing table created successfully!")
 
+
+# 3. Create usage table
 def create_usage_table(connection):
     connection.execute("""
         CREATE TABLE IF NOT EXISTS usage (
@@ -38,10 +43,10 @@ def create_usage_table(connection):
     print("Usage table created successfully!")
 
 
+# 4. Replace billing data safely
 def replace_billing_data_from_csv(connection, csv_path):
     try:
         connection.execute("BEGIN TRANSACTION")
-
         connection.execute("DELETE FROM billing")
 
         connection.execute("""
@@ -68,11 +73,9 @@ def replace_billing_data_from_csv(connection, csv_path):
         raise
 
 
-# 3. Load standardized CSV data into DuckDB
-
+# 5. Load standardized billing data
 def load_billing_data_to_db(connection):
     project_root = Path(__file__).resolve().parents[2]
-
     csv_path = (
         project_root / "data" / "sample" / "standardized_billing.csv"
     )
@@ -81,13 +84,13 @@ def load_billing_data_to_db(connection):
         raise FileNotFoundError("Standardized billing CSV not found")
 
     replace_billing_data_from_csv(connection, csv_path)
-
     print("Billing data inserted successfully!")
 
+
+# 6. Replace usage data safely
 def replace_usage_data_from_csv(connection, csv_path):
     try:
         connection.execute("BEGIN TRANSACTION")
-
         connection.execute("DELETE FROM usage")
 
         connection.execute("""
@@ -110,19 +113,19 @@ def replace_usage_data_from_csv(connection, csv_path):
         raise
 
 
+# 7. Load usage data
 def load_usage_data_to_db(connection):
     project_root = Path(__file__).resolve().parents[2]
-
     csv_path = project_root / "data" / "sample" / "sample_usage.csv"
 
     if not csv_path.exists():
         raise FileNotFoundError("Sample usage CSV not found")
 
     replace_usage_data_from_csv(connection, csv_path)
-
     print("Usage data inserted successfully!")
 
-# 4. Display all billing records
+
+# 8. Display billing records
 def display_billing_data(connection):
     result = connection.execute("""
         SELECT * FROM billing
@@ -132,10 +135,8 @@ def display_billing_data(connection):
     print(result)
 
 
-# 5. Analyze total and service-wise cloud expenditure
+# 9. Analyze total and service-wise expenditure
 def analyze_cloud_cost(connection):
-
-    # Calculate total cloud expenditure
     total_cost = connection.execute("""
         SELECT SUM(BilledCost)
         FROM billing
@@ -143,7 +144,6 @@ def analyze_cloud_cost(connection):
 
     print("\nTotal Cloud Expenditure:", total_cost)
 
-    # Calculate service-wise expenditure
     service_cost = connection.execute("""
         SELECT
             ServiceName,
@@ -156,9 +156,9 @@ def analyze_cloud_cost(connection):
     print("\nService-wise Cloud Expenditure:")
     print(service_cost)
 
-# 6. Analyze region-wise cloud expenditure
-def analyze_region_cost(connection):
 
+# 10. Analyze region-wise expenditure
+def analyze_region_cost(connection):
     region_cost = connection.execute("""
         SELECT
             RegionName,
@@ -173,9 +173,9 @@ def analyze_region_cost(connection):
 
     return region_cost
 
-# 7. Analyze daily cloud expenditure
-def analyze_daily_cost(connection):
 
+# 11. Analyze daily expenditure
+def analyze_daily_cost(connection):
     daily_cost = connection.execute("""
         SELECT
             BillingPeriodStart AS UsageDate,
@@ -191,6 +191,7 @@ def analyze_daily_cost(connection):
     return daily_cost
 
 
+# 12. Analyze cost trend and percentage change
 def analyze_cost_trend(connection):
     cost_trend = connection.execute("""
         WITH daily_costs AS (
@@ -232,8 +233,9 @@ def analyze_cost_trend(connection):
 
     return cost_trend
 
-def calculate_unit_economics(connection):
 
+# 13. Calculate unit economics
+def calculate_unit_economics(connection):
     result = connection.execute("""
         WITH daily_cost AS (
             SELECT
@@ -242,7 +244,6 @@ def calculate_unit_economics(connection):
             FROM billing
             GROUP BY BillingPeriodStart
         ),
-
         daily_usage AS (
             SELECT
                 UsageDate,
@@ -251,20 +252,16 @@ def calculate_unit_economics(connection):
             FROM usage
             GROUP BY UsageDate
         )
-
         SELECT
             SUM(c.DailyCost) AS TotalCloudCost,
             SUM(u.ActiveUsers) AS TotalActiveUserDays,
             SUM(u.APICalls) AS TotalAPICalls,
-
             SUM(c.DailyCost) /
                 NULLIF(SUM(u.ActiveUsers), 0)
                 AS CostPerActiveUserDay,
-
             SUM(c.DailyCost) /
                 NULLIF(SUM(u.APICalls), 0)
                 AS CostPerAPICall
-
         FROM daily_cost c
         JOIN daily_usage u
         USING (UsageDate)
@@ -276,9 +273,28 @@ def calculate_unit_economics(connection):
     return result
 
 
-# 7. Main execution
-if __name__ == "__main__":
+# 14. Monitor monthly cloud budget
+def analyze_monthly_cloud_budget(connection, monthly_budget, year, month):
+    total_cost = connection.execute("""
+        SELECT COALESCE(SUM(BilledCost), 0)
+        FROM billing
+        WHERE EXTRACT(YEAR FROM BillingPeriodStart) = ?
+          AND EXTRACT(MONTH FROM BillingPeriodStart) = ?
+    """, [year, month]).fetchone()[0]
 
+    budget_result = monitor_cloud_budget(
+        total_cost,
+        monthly_budget
+    )
+
+    print(f"\nCloud Budget Monitoring ({year}-{month:02d}):")
+    print(budget_result)
+
+    return budget_result
+
+
+# 15. Main execution
+if __name__ == "__main__":
     connection = get_database_connection()
 
     try:
@@ -299,6 +315,13 @@ if __name__ == "__main__":
         analyze_cost_anomalies(connection)
 
         calculate_unit_economics(connection)
+
+        analyze_monthly_cloud_budget(
+            connection,
+            monthly_budget=5000,
+            year=2026,
+            month=12
+        )
 
     finally:
         connection.close()
