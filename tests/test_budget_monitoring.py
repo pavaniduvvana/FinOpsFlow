@@ -41,3 +41,28 @@ def test_negative_budget_rejected():
 def test_negative_cost_rejected():
     with pytest.raises(ValueError):
         monitor_cloud_budget(-100, 5000)
+
+
+@pytest.mark.parametrize("invalid_cost", [
+    "100",
+    True,
+    float("nan"),
+    float("inf"),
+    float("-inf")
+])
+def test_invalid_total_cost_rejected(invalid_cost):
+    with pytest.raises(ValueError):
+        monitor_cloud_budget(invalid_cost, 5000)
+
+
+@pytest.mark.parametrize("invalid_budget", [
+    "5000",
+    True,
+    float("nan"),
+    float("inf"),
+    float("-inf")
+])
+def test_invalid_monthly_budget_rejected(invalid_budget):
+    with pytest.raises(ValueError):
+        monitor_cloud_budget(1000, invalid_budget)
+
